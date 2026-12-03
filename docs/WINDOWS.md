@@ -58,7 +58,17 @@ powershell -NoProfile -ExecutionPolicy Bypass -File scripts\selfcheck.ps1 -Seria
 
 ## 4. frida-server 推送（有设备后执行）
 
-先看设备 ABI：
+**已经预取好了**，不需要再下（`D:\g1-research\frida-prefetch\`）：
+
+```
+frida-server-16.7.19-android-x86_64.xz   32.8 MB  -> 解压 109.0 MB   （模拟器用）
+frida-server-16.7.19-android-arm64.xz               -> 解压         （真机用）
+```
+
+设备 ABI 用 `adb shell getprop ro.product.cpu.abi` 确认：`x86_64` = 模拟器，
+`arm64-v8a` = 真机。解压后用 `adb push` 推到 `/data/local/tmp/`，`chmod 755` 再启动。
+
+下面是没预取时的完整下载路径，留作版本不符时重取：
 
 ```powershell
 adb shell getprop ro.product.cpu.abi
