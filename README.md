@@ -11,7 +11,10 @@
 | --- | --- |
 | [docs/AI_RUNBOOK.md](docs/AI_RUNBOOK.md) | 操作手册：环境自检 → 资格闸门 → 三阶段下单 → 权益验证 → 故障处理，可直接交给 AI 按步骤执行 |
 | [docs/PITFALLS.md](docs/PITFALLS.md) | 踩坑清单：现象 / 根因 / 处理 |
-| [scripts/selfcheck.sh](scripts/selfcheck.sh) | 环境自检命令集 |
+| [docs/WINDOWS.md](docs/WINDOWS.md) | Windows 落地手册：命令替换、venv 位置、frida-server 推送、本机卡点清单 |
+| [scripts/selfcheck.sh](scripts/selfcheck.sh) | 环境自检命令集（Linux/macOS） |
+| [scripts/selfcheck.ps1](scripts/selfcheck.ps1) | 环境自检（Windows PowerShell，占位符已填，含 G2 闸门判定） |
+| [scripts/dbquery.py](scripts/dbquery.py) | 解析 Play 的 `library.db`，输出 `CLEAN` / `SUBBED`，替代原文的 sqlite3 命令行 |
 
 ## 怎么用
 
