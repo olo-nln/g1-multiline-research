@@ -51,7 +51,16 @@ def main():
     if len(sys.argv) < 2:
         raise SystemExit(__doc__)
     db_path = sys.argv[1]
-    g1_only = "--g1-only" in sys.argv[2:]
+    args = sys.argv[2:]
+    g1_only = "--g1-only" in args
+
+    expect = None
+    if "--expect" in args:
+        idx = args.index("--expect")
+        if idx + 1 >= len(args):
+            raise SystemExit("--expect 后面要跟逗号分隔的商品 ID")
+        expect = [s.strip() for s in args[idx + 1].split(",") if s.strip()]
+
     rows = parse_rows(db_path, g1_only)
 
     sub_rows = []
@@ -87,6 +96,9 @@ def main():
 
     if not sub_rows:
         print("CLEAN  (ownership 里没有 g1.* 记录 -> G2 通过)")
+        if expect:
+            print("EXPECT_MISMATCH  期望 %s，实际无订阅" % expect)
+            return 2
         return 0
 
     print("SUBBED %d" % len(sub_rows))
@@ -100,6 +112,19 @@ def main():
         if s["autoRenewing"] is False:
             print("  ! autoRenewing=False -> 拒绝任何方案变更(responseCode 6)，先恢复续订")
         print("")
+
+    # RUNBOOK §6 的「校验」与 §9 的严格轮询：products 必须与期望完全一致才算完成。
+    # PITFALLS 3.3 提醒过，把「商品集合没变」当成本也是一种假成功，所以这里用集合相等。
+    if expect:
+        want = sorted(expect)
+        hits = [s for s in sub_rows if sorted(s["products"]) == want]
+        if hits:
+            print("EXPECT_OK  %s" % want)
+            return 0
+        actual = [sorted(s["products"]) for s in sub_rows]
+        print("EXPECT_MISMATCH  期望 %s，实际 %s" % (want, actual))
+        return 2
+
     return 1
 
 

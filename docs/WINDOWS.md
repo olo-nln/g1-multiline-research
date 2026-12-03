@@ -102,6 +102,20 @@ D:\g1-research\.venv\Scripts\python.exe scripts\dbquery.py D:\g1-research\l.db
 - 有记录则列出账号、`productIds`、`autoRenewing`（`False` 时按 PITFALLS 4.4 先恢复续订）
 - 同时按 PITFALLS 3.3 处理单商品订阅 `productIds == null` 的情况，从 `doc_id` 反推
 
+每步做完后的校验（RUNBOOK §6，严格判定，替代工具自报的"成功"）：
+
+```powershell
+# 第一步之后
+python scripts\dbquery.py l.db --expect "g1.30gb,g1.workspace_addon"
+# 第二步之后
+python scripts\dbquery.py l.db --expect "g1.30gb,g1.ai.pro"
+# 第三步之后（唯一算通过的结果）
+python scripts\dbquery.py l.db --expect "g1.ai.pro"
+```
+
+返回 `EXPECT_OK` 才算这一步真的落地，`EXPECT_MISMATCH` 就继续重试当前步。
+为什么要绕开工具自报的结果，见 `docs/CROSSCHECK.md`。
+
 ## 6. 代理：NAT 模式下的坑（PITFALLS 1.4）
 
 工具原版 `ensure_network()` 会 `settings put global http_proxy :0`。若模拟器是 NAT 出网，
